@@ -6,7 +6,9 @@ This repository contains complete analytical proofs resolving the open complexit
 
 Let $`G = (V, E)`$ be a finite, simple, undirected graph of order $`n = |V|`$. A vertex $`v \in V`$ is *uni-dominated* by a subset $`S \subseteq V`$ if $`|N[v] \cap S| = 1`$, where $`N[v] = N(v) \cup \{v\}`$ is the closed neighborhood of $`v`$. A subset $`S \subseteq V`$ is *non-overlapping* (a $`2`$-packing) if $`|N[v] \cap S| \le 1`$ for every $`v \in V`$, equivalently, if the closed neighborhoods $`\{N[u] : u \in S\}`$ are pairwise disjoint. The **non-overlapping uni-domination number** is
 
-$$\mathrm{ud}_+^*(G) = \max\left\{\sum_{u \in S} |N[u]| : S \subseteq V \text{ is a } 2\text{-packing}\right\}.$$
+```math
+\mathrm{ud}_+^*(G) = \max\left\lbrace \sum_{u \in S} |N[u]| : S \subseteq V \text{ is a } 2\text{-packing}\right\rbrace.
+```
 
 Every graph of order $`n \ge 1`$ satisfies $`\mathrm{ud}_+^*(G) \ge 1 + \sqrt{n - 1}`$ (Goddard and Henning, 2000), and this bound is sharp. Foucaud, Gerard, Laforest, and Pham proved that deciding $`\mathrm{ud}_+^*(G) \ge 4\sqrt{n}`$ is NP-complete (even on split graphs), leaving open the complexity of all intermediate thresholds $`c\sqrt{n}`$ with $`1 < c < 4`$.
 
