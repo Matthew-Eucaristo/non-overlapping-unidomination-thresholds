@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ud}{\mathrm{ud}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\F}{\mathbb{F}}
+
+\title{Sharp Complexity Thresholds for Non-Overlapping Uni-Domination}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Foucaud, Gerard, Laforest, and Pham (arXiv:2611.21210, 2026) studied the non-overlapping uni-domination number $\ud_+^*(G)$, defined as the maximum number of vertices uni-dominated by a $2$-packing in a graph $G$ of order $n$. While every graph satisfies the sharp lower bound $\ud_+^*(G) \ge 1 + \sqrt{n-1}$, they proved that deciding $\ud_+^*(G) \ge 4\sqrt{n}$ is $\mathsf{NP}$-complete (even on split graphs) and left open the complexity of all intermediate thresholds $c\sqrt{n}$ with $1 < c < 4$.
+
+We completely resolve this gap for both general graphs and split graphs. First, for every fixed rational $c > 1$, deciding $\ud_+^*(G) \ge c\sqrt{n}$ is $\mathsf{NP}$-complete even on connected graphs; the same construction establishes $\mathsf{NP}$-completeness for the sub-multiplicative threshold $\sqrt{n} + a n^{\delta}$ for every fixed rational $a > 0$ and $\delta \in (0, 1/2)$. Second, on split graphs we prove the sharp lower bound $\ud_+^*(G) \ge \lceil 2\sqrt{n} - 1 \rceil$ (attained by an infinite family of connected split graphs with $\ud_+^*(G) < 2\sqrt{n}$), which places every threshold $c\sqrt{n}$ with $c < 2$ in $\mathsf{P}$ (constant time), and we prove that for every fixed rational $c > 2$, deciding $\ud_+^*(G) \ge c\sqrt{n}$ is $\mathsf{NP}$-complete on connected split graphs.
+\end{abstract}
+
+\section{Introduction and Preliminaries}
+
+All graphs considered are finite, simple, and undirected. For a vertex $v$ of a graph $G = (V, E)$, let $N_G(v)$ and $N_G[v] = N_G(v) \cup \{v\}$ denote its open and closed neighborhoods, respectively. A vertex $v \in V$ is \emph{uni-dominated} by a subset $S \subseteq V$ if $|N_G[v] \cap S| = 1$. A subset $S \subseteq V$ is a \emph{$2$-packing} (or \emph{non-overlapping set}) if the closed neighborhoods $\{N_G[u] : u \in S\}$ are pairwise disjoint, equivalently if $|N_G[v] \cap S| \le 1$ for every $v \in V$. For a $2$-packing $S$, the set of uni-dominated vertices is $\bigsqcup_{u \in S} N_G[u]$, so its size is
+\[
+  \ud_G(S) = \sum_{u \in S} |N_G[u]| = \sum_{u \in S} (\deg_G(u) + 1).
+\]
+The \emph{non-overlapping uni-domination number} of $G$ is
+\[
+  \ud_+^*(G) = \max\{\ud_G(S) : S \subseteq V \text{ is a $2$-packing of } G\}.
+\]
+
+Goddard and Henning~\cite{GH00} proved that every graph $G$ of order $n \ge 1$ satisfies $\ud_+^*(G) \ge 1 + \sqrt{n-1}$, and that this bound is sharp. Foucaud, Gerard, Laforest, and Pham~\cite{FGLP26} proved that deciding whether $\ud_+^*(G) \ge 4\sqrt{n}$ is $\mathsf{NP}$-complete, even for split graphs, and highlighted the open quantitative gap between $1 + \sqrt{n-1}$ and $4\sqrt{n}$:
+\begin{quote}
+  \emph{``every graph satisfies $\ud_+^*(G) \ge 1 + \sqrt{n-1}$, and this is sharp, yet deciding whether $\ud_+^*(G) \ge 4\sqrt{n}$ is NP-complete, so that the complexity of the intermediate thresholds $c\sqrt{n}$ with $1 < c < 4$ is unknown.''} \cite[Section~6]{FGLP26}
+\end{quote}
+
+We reduce from the $\mathsf{NP}$-complete problem \textsc{Restricted Exact Cover by 3-Sets} (\textsc{RX3C})~\cite{Gon85}: given a ground set $X$ of size $3p$ and a collection $\mathcal{C} = \{C_1, \dots, C_{3p}\}$ of $3$-element subsets of $X$ such that every element of $X$ belongs to exactly three subsets in $\mathcal{C}$, decide whether $\mathcal{C}$ contains $p$ pairwise disjoint subsets whose union is $X$.
+
+\section{Erd\H{o}s--R\'enyi Polarity Graphs}
+
+For any prime $q$, let $ER_q$ denote the Erd\H{o}s--R\'enyi polarity graph~\cite{ERS66} defined as follows. Its vertex set is the set of points of the projective plane $PG(2, q)$, i.e., $1$-dimensional subspaces $[u] = \F_q^{\times} u$ of $\F_q^3$ ($u \in \F_q^3 \setminus \{0\}$). Two distinct vertices $[u], [v]$ are adjacent in $ER_q$ if and only if $u \cdot v = u_1 v_1 + u_2 v_2 + u_3 v_3 = 0$ in $\F_q$. A point $[u]$ is \emph{isotropic} if $u \cdot u = 0$, and \emph{non-isotropic} otherwise.
+
+\begin{lemma}\label{lem:ERq}
+For every prime $q$, the graph $ER_q$ is simple, undirected, connected, and satisfies:
+\begin{enumerate}
+  \item $|V(ER_q)| = q^2 + q + 1$;
+  \item $\deg_{ER_q}([u]) = q$ if $[u]$ is isotropic and $\deg_{ER_q}([u]) = q + 1$ if $[u]$ is non-isotropic, and both isotropic and non-isotropic vertices exist;
+  \item $\diam(ER_q) = 2$;
+  \item $\ud_+^*(ER_q) = q + 2$.
+\end{enumerate}
+Moreover, $ER_q$ and an isotropic vertex $y_0 \in V(ER_q)$ can be constructed in $O(q^4 \log^2 q)$ time.
+\end{lemma}
+
+\begin{proof}
+The relation $u \cdot v = 0$ is symmetric and scale-invariant, and loops are excluded, so $ER_q$ is simple and undirected. There are $(q^3 - 1)/(q - 1) = q^2 + q + 1$ projective points in $PG(2, q)$.
+
+For any $u \in \F_q^3 \setminus \{0\}$, the orthogonal complement $u^{\perp} = \{v \in \F_q^3 : u \cdot v = 0\}$ is a $2$-dimensional subspace, hence contains $(q^2 - 1)/(q - 1) = q + 1$ projective points. Thus $\deg_{ER_q}([u]) = q + 1$ if $[u] \notin u^{\perp}$ (non-isotropic), and $\deg_{ER_q}([u]) = q$ if $[u] \in u^{\perp}$ (isotropic). The point $[1, 0, 0]$ is non-isotropic since $1^2 + 0^2 + 0^2 = 1 \neq 0$ in $\F_q$. By the Chevalley--Warning theorem (as the homogeneous quadratic polynomial $u_1^2 + u_2^2 + u_3^2$ has degree $2 < 3$ in $3$ variables), there exists a nonzero isotropic vector $u \in \F_q^3 \setminus \{0\}$, giving an isotropic vertex $y_0 = [u]$.
+
+Let $[u] \neq [v]$ be any two distinct vertices of $ER_q$. If $u \cdot v = 0$, they are adjacent. Otherwise $u \cdot v \neq 0$, and since $u, v$ are linearly independent, $\dim(u^{\perp} \cap v^{\perp}) = 1$, yielding a unique projective point $[w] \in u^{\perp} \cap v^{\perp}$. Neither $[w] = [u]$ nor $[w] = [v]$ can hold, as either would imply $u \cdot v = 0$. Hence $[u] - [w] - [v]$ is a path of length $2$, so $\diam(ER_q) \le 2$; since $ER_q$ is not complete for $q \ge 2$ (as $q + 1 < q^2 + q$), $\diam(ER_q) = 2$.
+
+Because $\diam(ER_q) = 2$, every two distinct vertices of $ER_q$ have intersecting closed neighborhoods, so every $2$-packing $S \subseteq V(ER_q)$ has $|S| \le 1$. Thus $\ud_+^*(ER_q) = 1 + \Delta(ER_q) = q + 2$. Enumerating all $q^2 + q + 1$ canonical projective representatives and testing orthogonality for all pairs takes $O(q^4 \log^2 q)$ time.
+\end{proof}
+
+\section{Complete Threshold Dichotomy on Connected Graphs}
+
+\begin{theorem}\label{thm:general}
+Let $c > 1$ be a fixed rational number. Deciding whether a graph $G$ of order $n$ satisfies $\ud_+^*(G) \ge c\sqrt{n}$ is $\mathsf{NP}$-complete, even when restricted to connected graphs.
+
+More generally, for every fixed rational $a > 0$ and rational $\delta \in (0, 1/2)$, deciding whether a connected graph $G$ of order $n$ satisfies $\ud_+^*(G) \ge \sqrt{n} + a n^{\delta}$ is $\mathsf{NP}$-complete.
+\end{theorem}
+
+\begin{proof}
+Membership in $\mathsf{NP}$ is immediate: given $S \subseteq V(G)$, one verifies in polynomial time that the closed neighborhoods $\{N_G[u] : u \in S\}$ are pairwise disjoint and that $\sum_{u \in S} |N_G[u]|$ meets the threshold (for rational $c = r/s$, checking $s^2 \ud_G(S)^2 \ge r^2 n$; for rational $a > 0$ and $\delta = d_1 / d_2 \in (0, 1/2)$, checking the corresponding exact integer polynomial inequality obtained by isolating $a n^{\delta}$ and raising to the $d_2$-th power, or comparing $\ud_G(S)$ against $\lceil \sqrt{n} + a n^{\delta} \rceil$, which is computable in polynomial time).
+
+For $\mathsf{NP}$-hardness, let $I = (X, \mathcal{C})$ be an instance of \textsc{RX3C} with $|X| = |\mathcal{C}| = 3p$. Bounded instances (those with $p < p_0$ for a constant $p_0$ depending only on $c$, or on $(a, \delta)$) are solved in $O(1)$ time, so we assume $p \ge p_0 \ge 16$.
+
+\paragraph{Step 1: The RX3C gadget $G_0$.}
+Construct a split graph $G_0$ on $6p$ vertices as follows: turn $X$ into a clique of size $3p$, and for each $C_i \in \mathcal{C}$ add a single vertex $v_i$ adjacent to the three vertices of $C_i \subseteq X$. We claim that:
+\begin{itemize}
+  \item $\ud_+^*(G_0) \ge 3p + 3$, attained by $\{u\}$ for any $u \in X$;
+  \item if $I$ is a YES instance, then $\ud_+^*(G_0) = 4p$;
+  \item if $I$ is a NO instance (and $p \ge 7$), then $\ud_+^*(G_0) \le 4p - 4$.
+\end{itemize}
+Indeed, let $S$ be any $2$-packing of $G_0$. Since $X$ is a clique, $|S \cap X| \le 1$. If $S \cap X = \{u\}$, then $N_{G_0}[u] \supseteq X$, and every $v_i$ has three neighbors in $X$, so $S = \{u\}$ and $\ud_{G_0}(S) = 3p + 3 \le 4p - 4$ (as $p \ge 7$). If $S \cap X = \emptyset$, then $S \subseteq \{v_1, \dots, v_{3p}\}$ corresponds to pairwise disjoint subsets in $\mathcal{C}$, so $|S| \le p$ and $\ud_{G_0}(S) = 4|S|$, with $|S| = p$ if and only if $I$ has an exact cover (otherwise $|S| \le p - 1$ and $\ud_{G_0}(S) \le 4p - 4$).
+
+\paragraph{Step 2: The connected graph $H(I, q, t)$.}
+Given a prime $q \ge 2$ and an integer $t \ge 5$, pick an arbitrary vertex $x_0 \in X$ and an isotropic vertex $y_0 \in V(ER_q)$ (which exists by Lemma~\ref{lem:ERq} and satisfies $\deg_{ER_q}(y_0) = q$). Form the connected graph $H = H(I, q, t)$ from $G_0 \sqcup ER_q$ by adding a $5$-edge path
+\[
+  x_0 - a - b - c_0 - d - y_0
+\]
+on four new internal vertices $a, b, c_0, d$, together with $t$ pendant leaves $L = \{\ell_1, \dots, \ell_t\}$ adjacent only to $b$. Let $W = \{a, b, c_0, d\} \cup L$. The order of $H$ is
+\[
+  n = 6p + (q^2 + q + 1) + 4 + t = q^2 + q + 6p + t + 5.
+\]
+
+\paragraph{Step 3: Exact value of $\ud_+^*(H)$.}
+We claim that for $p \ge 7$ and $t \ge 5$,
+\begin{equation}\label{eq:udH}
+  \ud_+^*(H) = \ud_+^*(G_0) + q + t + 5.
+\end{equation}
+
+For the lower bound, observe that $G_0$ admits an optimal $2$-packing $S_0$ with $x_0 \notin S_0$: if $I$ is a YES instance, $S_0 \subseteq \{v_1, \dots, v_{3p}\}$ misses $X$ altogether; if $I$ is a NO instance and an optimal $2$-packing is $\{x_0\}$, we may replace it by $\{u\}$ for any $u \in X \setminus \{x_0\}$ (which has the same closed-neighborhood size $3p + 3$). Pick a non-isotropic vertex $y^* \in V(ER_q)$ (so $y^* \neq y_0$ and $|N_H[y^*]| = q + 2$). Then $N_H[S_0] \subseteq V(G_0)$, $N_H[b] = \{a, b, c_0\} \cup L \subseteq W$ (size $t + 3$), and $N_H[y^*] \subseteq V(ER_q)$ are pairwise disjoint. Hence $S = S_0 \cup \{b, y^*\}$ is a $2$-packing of $H$ with $\ud_H(S) = \ud_+^*(G_0) + (t + 3) + (q + 2) = \ud_+^*(G_0) + q + t + 5$.
+
+For the upper bound, let $S$ be any $2$-packing of $H$, and partition $S = S_G \sqcup S_W \sqcup S_E$ according to $V(H) = V(G_0) \sqcup W \sqcup V(ER_q)$.
+\begin{itemize}
+  \item By Lemma~\ref{lem:ERq}(3), $\diam(ER_q) = 2$, so $|S_E| \le 1$. Moreover, every $y \in V(ER_q) \setminus \{y_0\}$ has $|N_H[y]| = |N_{ER_q}[y]| \le q + 2$, and $y_0$ has $|N_H[y_0]| = \deg_{ER_q}(y_0) + 2 = q + 2$. Thus $\sum_{y \in S_E} |N_H[y]| \le q + 2$.
+  \item $S_G$ is a $2$-packing of $G_0$. If $x_0 \notin S_G$, then $\sum_{v \in S_G} |N_H[v]| = \ud_{G_0}(S_G) \le \ud_+^*(G_0)$. If $x_0 \in S_G$, then $S_G = \{x_0\}$ and $|N_H[x_0]| = 3p + 4 \le \ud_+^*(G_0) + 1$ (since $\ud_+^*(G_0) \ge 3p + 3$).
+  \item Every vertex in $\{a, b, c_0\} \cup L$ contains $b$ in its closed neighborhood, so $|S_W \cap (\{a, b, c_0\} \cup L)| \le 1$.
+\end{itemize}
+We consider two cases for $S_W$:
+\begin{enumerate}
+  \item \emph{$b \in S_W$.} Since $c_0 \in N_H[b] \cap N_H[d]$ and $a \in N_H[b] \cap N_H[x_0]$, we must have $S_W = \{b\}$ and $x_0 \notin S_G$. Thus
+  \[
+    \ud_H(S) = \ud_{G_0}(S_G) + (t + 3) + \sum_{y \in S_E} |N_H[y]| \le \ud_+^*(G_0) + q + t + 5.
+  \]
+  \item \emph{$b \notin S_W$.} Then $S_W$ contains at most one vertex of $\{a, c_0\} \cup L$ (each of closed-neighborhood size at most $3$) and at most one vertex of $\{d\}$ (size $3$), so $\sum_{w \in S_W} |N_H[w]| \le 6$. Together with the bounds above and $t \ge 5$,
+  \[
+    \ud_H(S) \le (\ud_+^*(G_0) + 1) + 6 + (q + 2) = \ud_+^*(G_0) + q + 9 < \ud_+^*(G_0) + q + t + 5.
+  \]
+\end{enumerate}
+This proves~\eqref{eq:udH}. In particular, $\ud_+^*(H) = 4p + q + t + 5$ if $I$ is a YES instance, and $\ud_+^*(H) \le 4p + q + t + 1$ if $I$ is a NO instance.
+
+\paragraph{Step 4: Calibration for $c\sqrt{n}$ ($c > 1$).}
+Set $Q = \max(\lceil 5p / (c - 1) \rceil, \lceil c \rceil, 2)$. By Bertrand's postulate, there exists a prime $q \in [Q, 2Q]$, which is found in polynomial time in $p$ by trial division. Define
+\[
+  g(t) = (4p + q + t + 5) - c\sqrt{q^2 + q + 6p + t + 5} \qquad (t \ge 10).
+\]
+Since $q \ge 5p / (c - 1)$ and $p \ge 16$, we have
+\[
+  g(10) < (4p + q + 15) - cq = 4p + 15 - (c - 1)q \le 15 - p < 0.
+\]
+For every $t \ge 10$, writing $n_t = q^2 + q + 6p + t + 5 > q^2 \ge c^2$, we have
+\[
+  g(t + 1) - g(t) = 1 - \frac{c}{\sqrt{n_t + 1} + \sqrt{n_t}} \in \left(\frac{1}{2}, 1\right).
+\]
+Hence there is a unique smallest integer $t^* > 10$ with $g(t^*) \ge 0$, and it satisfies $0 \le g(t^*) < 1$ and $t^* \le 10 + 2|g(10)| = O_c(p)$. Using exact integer arithmetic ($s^2 (4p + q + t + 5)^2 \ge r^2 n_t$ for $c = r/s$), $t^*$ is found in polynomial time. Setting $H = H(I, q, t^*)$, we have $|V(H)| = n_{t^*} = O_c(p^2)$ and
+\[
+  4p + q + t^* + 1 < 4p + q + t^* + 4 < c\sqrt{n_{t^*}} \le 4p + q + t^* + 5.
+\]
+Thus $\ud_+^*(H) \ge c\sqrt{n_{t^*}}$ if and only if $I$ is a YES instance of \textsc{RX3C}.
+
+\paragraph{Step 5: Calibration for $\sqrt{n} + a n^{\delta}$ ($a > 0$, $\delta \in (0, 1/2)$).}
+Choose $Q = \max(\lceil (5p / a)^{1/(2\delta)} \rceil, 2)$ and a prime $q \in [Q, 2Q]$; since $\delta > 0$ is fixed, $q = \Theta(p^{1/(2\delta)})$ is polynomial in $p$. Define
+\[
+  \tilde{g}(t) = (4p + q + t + 5) - \left(\sqrt{n_t} + a n_t^{\delta}\right) \qquad (t \ge 10).
+\]
+Then $\sqrt{n_{10}} + a n_{10}^{\delta} > q + a q^{2\delta} \ge q + 5p > 4p + q + 15$ for $p \ge 16$, so $\tilde{g}(10) < 0$. Moreover, by the mean value theorem,
+\[
+  \tilde{g}(t + 1) - \tilde{g}(t) = 1 - \left(\frac{1}{2\sqrt{\xi_t}} + a\delta \xi_t^{\delta - 1}\right) \in \left(\frac{1}{2}, 1\right)
+\]
+for all $t \ge 10$ once $p \ge p_0(a, \delta)$ is sufficiently large (as $\xi_t > n_{10} > q^2 \to \infty$). Let $t^* > 10$ be the smallest integer with $\tilde{g}(t^*) \ge 0$. Then $0 \le \tilde{g}(t^*) < 1$ and $t^* = O_{a,\delta}(q^{2\delta}) = O_{a,\delta}(p)$, so $|V(H(I, q, t^*))| = O(q^2) = O(p^{1/\delta})$ is polynomial in $p$, and $\ud_+^*(H(I, q, t^*)) \ge \sqrt{n_{t^*}} + a n_{t^*}^{\delta}$ if and only if $I$ is a YES instance.
+\end{proof}
+
+\section{Sharp Lower Bound and Complete Dichotomy on Split Graphs}
+
+Recall that a graph $G$ is a \emph{split graph} if $V(G)$ can be partitioned into a clique $K$ and an independent set $I$.
+
+\begin{theorem}\label{thm:split_lb}
+Every split graph $G$ of order $n \ge 1$ satisfies
+\[
+  \ud_+^*(G) \ge \lceil 2\sqrt{n} - 1 \rceil.
+\]
+Moreover, this bound is sharp for infinitely many $n$: for every integer $k \ge 1$, there exists a connected split graph $F_k$ of order $n = k^2 - k + 1$ with $\ud_+^*(F_k) = 2k - 1 = \lceil 2\sqrt{n} - 1 \rceil$ (and $\ud_+^*(F_k) < 2\sqrt{n}$ for all $k \ge 2$).
+\end{theorem}
+
+\begin{proof}
+Let $V(G) = K \sqcup I$ with $K$ a clique and $I$ an independent set. Let $I_0 = \{v \in I : \deg_G(v) = 0\}$ be the set of isolated vertices in $I$, $r = |I_0|$, and $n' = n - r$.
+
+If $n' = 0$, then $G = \overline{K_n}$ and $\ud_+^*(G) = n \ge 2\sqrt{n} - 1$ since $(\sqrt{n} - 1)^2 \ge 0$.
+
+Assume $n' \ge 1$. If $K = \emptyset$, then $n' = 0$, impossible; hence $|K| \ge 1$. Every vertex in $I \setminus I_0$ has at least one neighbor in $K$, so
+\[
+  \sum_{u \in K} |N_G(u) \cap (I \setminus I_0)| \ge |I \setminus I_0| = n' - |K|.
+\]
+By averaging, there exists $u \in K$ with $|N_G(u) \cap (I \setminus I_0)| \ge (n' - |K|)/|K|$. The set $S = \{u\} \cup I_0$ is a $2$-packing of $G$ (as vertices of $I_0$ are isolated), and by AM--GM,
+\[
+  \ud_G(S) = |K| + |N_G(u) \cap (I \setminus I_0)| + r \ge |K| + \frac{n'}{|K|} - 1 + r \ge 2\sqrt{n - r} - 1 + r.
+\]
+We claim that $2\sqrt{n - r} + r \ge 2\sqrt{n}$ whenever $0 \le r \le n - 1$ and $n \ge 1$. For $r = 0$ this is equality; for $r \ge 1$ we have $n \ge 2$, so $\sqrt{n} + \sqrt{n - r} \ge \sqrt{2} + 1 > 2$, and therefore
+\[
+  2\sqrt{n} - 2\sqrt{n - r} = \frac{2r}{\sqrt{n} + \sqrt{n - r}} < r.
+\]
+Hence $\ud_+^*(G) \ge 2\sqrt{n} - 1$, and since $\ud_+^*(G)$ is an integer, $\ud_+^*(G) \ge \lceil 2\sqrt{n} - 1 \rceil$.
+
+For sharpness, let $F_k$ ($k \ge 1$) consist of a clique $K = \{u_1, \dots, u_k\}$ where each of $u_1, \dots, u_{k-1}$ has $k - 1$ pendant leaves and $u_k$ has $0$ leaves. Then $F_k$ is a connected split graph of order $n = k + (k - 1)^2 = k^2 - k + 1$. Any $2$-packing $S$ of $F_k$ either contains one vertex $u \in K$ (forcing $S = \{u\}$ and $\ud_{F_k}(S) \le k + (k - 1) = 2k - 1$) or is contained in the leaf set (picking at most one leaf per $u_i$ for $i \le k - 1$, giving $\ud_{F_k}(S) \le 2(k - 1) = 2k - 2$). Thus $\ud_+^*(F_k) = 2k - 1$. For $k = 1$, $n = 1$ and $2k - 1 = 1 = \lceil 2\sqrt{1} - 1 \rceil$. For $k \ge 2$,
+\[
+  \left(k - \frac{1}{2}\right)^2 = k^2 - k + \frac{1}{4} < k^2 - k + 1 < k^2,
+\]
+so $2k - 2 < 2\sqrt{n} - 1 < 2k - 1 < 2\sqrt{n}$, whence $\ud_+^*(F_k) = 2k - 1 = \lceil 2\sqrt{n} - 1 \rceil < 2\sqrt{n}$.
+\end{proof}
+
+\begin{corollary}\label{cor:split_p}
+For every fixed real number $c < 2$, deciding whether a split graph $G$ of order $n$ satisfies $\ud_+^*(G) \ge c\sqrt{n}$ is solvable in $O(1)$ time.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:split_lb}, $\ud_+^*(G) \ge 2\sqrt{n} - 1 \ge c\sqrt{n}$ whenever $n \ge (2 - c)^{-2}$. The remaining finitely many orders are decided in $O(1)$ time.
+\end{proof}
+
+\begin{theorem}\label{thm:split_np}
+For every fixed rational number $c > 2$, deciding whether a graph $G$ of order $n$ satisfies $\ud_+^*(G) \ge c\sqrt{n}$ is $\mathsf{NP}$-complete, even when restricted to connected split graphs.
+\end{theorem}
+
+\begin{proof}
+Membership in $\mathsf{NP}$ is immediate. For $\mathsf{NP}$-hardness, fix a rational $c = r/s > 2$ ($r, s \in \mathbb{Z}_{>0}$) and choose the smallest integer $A \ge 0$ such that
+\[
+  \frac{2A + 4}{A + 1} < c
+\]
+(explicitly, $A = 0$ if $c > 4$, and $A = \lfloor (4 - c)/(c - 2) \rfloor + 1$ if $2 < c \le 4$). Let $\eta = (A + 1)^2 - \bigl((2A + 4)/c\bigr)^2 > 0$.
+
+Given an \textsc{RX3C} instance $I = (X, \mathcal{C})$ with $|X| = |\mathcal{C}| = 3p$, assume $p$ is sufficiently large (depending only on $c$) so that:
+\begin{enumerate}
+  \item $(A + 1)p \ge 5$,
+  \item $T := (2A + 4)p > (c^2 + 1)/2$,
+  \item $\bigl((2A + 4)/c\bigr)^2 p^2 - 1 \ge (2A + 6)p$, and
+  \item $\eta p^2 \ge (2A + 5)p$.
+\end{enumerate}
+Set $M = Ap$ and $n^* = \lfloor T^2 / c^2 \rfloor$. Condition~(2) implies
+\[
+  \frac{T^2 - (T - 1)^2}{c^2} = \frac{2T - 1}{c^2} > 1,
+\]
+so $(T - 1)^2 / c^2 < n^* \le T^2 / c^2$, i.e.,
+\begin{equation}\label{eq:split_thresh}
+  T - 1 < c\sqrt{n^*} \le T.
+\end{equation}
+
+Define the capacities $s_{\max} = \lfloor (M + p - 2)/3 \rfloor \ge 1$ and $r_{\max} = M + p - 2 \ge 1$. Consider any integer sequences $s_1, \dots, s_{3p} \in [1, s_{\max}]$ and $r_1, \dots, r_M \in [1, r_{\max}]$. The sum $3p + M + \sum_{i=1}^{3p} s_i + \sum_{j=1}^{M} r_j$ ranges over every integer in $[n_{\min}, n_{\max}]$, where
+\[
+  n_{\min} = (2A + 6)p,
+\]
+and
+\begin{align*}
+  n_{\max} &= 3p + M + 3p \left\lfloor \frac{M + p - 2}{3} \right\rfloor + M(M + p - 2) \\
+  &\ge 3p + Ap + p((A + 1)p - 4) + Ap((A + 1)p - 2) \\
+  &= (A + 1)^2 p^2 - (A + 1)p \ge (A + 1)^2 p^2 - (2A + 5)p.
+\end{align*}
+By Conditions~(3) and~(4), $n_{\min} \le n^* \le n_{\max}$. Hence we can deterministically choose $s_i \in [1, s_{\max}]$ and $r_j \in [1, r_{\max}]$ in $O_c(p)$ time so that $3p + M + \sum_{i=1}^{3p} s_i + \sum_{j=1}^{M} r_j = n^*$.
+
+Construct a connected split graph $G$ of order $n^*$ as follows:
+\begin{itemize}
+  \item Form a clique $K = X \sqcup Y$ where $|X| = 3p$ and $|Y| = M$.
+  \item For each $C_i \in \mathcal{C}$, add an independent set $B_i$ of $s_i$ vertices, each adjacent to the three vertices of $C_i \subseteq X$.
+  \item For each $y_j \in Y$, add an independent set $L_j$ of $r_j$ pendant leaves, each adjacent only to $y_j$.
+\end{itemize}
+Since $s_i, r_j \ge 1$ and $K$ is a clique, $G$ is a connected split graph of order $n^* = O_c(p^2)$, built in polynomial time.
+
+Let $S$ be any $2$-packing of $G$:
+\begin{itemize}
+  \item \emph{Case 1:} $|S \cap K| \ge 2$. Impossible since $K$ is a clique.
+  \item \emph{Case 2:} $|S \cap K| = 1$, say $S \cap K = \{u\}$. Since $u$ dominates all of $K$ and every vertex outside $K$ has a neighbor in $K$, we have $S = \{u\}$. If $u \in X$ belongs to $C_i, C_j, C_k$, then
+  \[
+    \ud_G(\{u\}) = |K| + s_i + s_j + s_k \le (3p + M) + 3 s_{\max} \le 3p + M + (M + p - 2) = T - 2.
+  \]
+  If $u = y_j \in Y$, then
+  \[
+    \ud_G(\{y_j\}) = |K| + r_j \le (3p + M) + (M + p - 2) = T - 2.
+  \]
+  \item \emph{Case 3:} $S \cap K = \emptyset$. At most one leaf from each $L_j$ can lie in $S$ (otherwise both dominate $y_j$), contributing at most $2M$ uni-dominated vertices, with equality attainable since $r_j \ge 1$ and the neighborhoods $N_G[\ell] = \{\ell, y_j\}$ are pairwise disjoint across $j$ and disjoint from $X$. At most one vertex from each $B_i$ can lie in $S$, and the corresponding subsets $C_i$ must be pairwise disjoint, contributing $4$ uni-dominated vertices each. Thus $S \cap \bigcup_i B_i$ contributes at most $4p$ if $I$ has an exact cover (attained by picking one vertex from each $B_i$ in the cover and one leaf from each $L_j$), and at most $4(p - 1) = 4p - 4$ otherwise.
+\end{itemize}
+Combining Cases~1--3 with~\eqref{eq:split_thresh}, if $I$ is a YES instance then $\ud_+^*(G) = 2M + 4p = T \ge c\sqrt{n^*}$; if $I$ is a NO instance then $\ud_+^*(G) \le \max(T - 2, T - 4) = T - 2 < T - 1 < c\sqrt{n^*}$.
+\end{proof}
+
+\begin{remark}
+Two boundary questions remain open: (i) the complexity of deciding $\ud_+^*(G) \ge 2\sqrt{n}$ on split graphs (which is nontrivial by the family $F_k$ of Theorem~\ref{thm:split_lb}); and (ii) the complexity of deciding $\ud_+^*(G) \ge 1 + \sqrt{n-1} + k$ on general graphs for a fixed additive constant $k \ge 1$.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{ERS66}
+P.~Erd\H{o}s, A.~R\'enyi, and V.~T.~S\'os,
+On a problem of graph theory,
+\emph{Studia Sci. Math. Hungar.} \textbf{1} (1966), 215--235.
+
+\bibitem{FGLP26}
+F.~Foucaud, Y.~Gerard, C.~Laforest, and L.~V.~Pham,
+Full-cover and non-overlapping uni-domination in graphs: bounds and complexity,
+\href{https://arxiv.org/abs/2611.21210}{arXiv:2611.21210}, 2026.
+
+\bibitem{GH00}
+W.~Goddard and M.~A.~Henning,
+Generalised domination and independence in graphs,
+\emph{Congr. Numer.} \textbf{123} (1997), 161--171; see also \emph{Discrete Math.} \textbf{216} (2000).
+
+\bibitem{Gon85}
+T.~F.~Gonzalez,
+Clustering to minimize the maximum intercluster distance,
+\emph{Theoret. Comput. Sci.} \textbf{38} (1985), 293--306.
+\end{thebibliography}
+
+\end{document}
